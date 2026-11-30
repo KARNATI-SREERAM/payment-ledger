@@ -4,6 +4,19 @@
 
 **A double-entry payment ledger API (FastAPI + PostgreSQL) that never creates, loses or double-moves money: not under retries, 100 parallel requests, or a database crash mid-transfer.**
 
+## Results at a glance
+
+| What | Result |
+|---|---|
+| 50 A→B + 50 B→A transfers at the same time | **0 deadlocks**, balances unchanged |
+| Overdraft race: 100 parallel ₹1 transfers, ₹50 available | **exactly 50 succeeded** |
+| Load test (50 users, 60 s) | **24,159 requests, 0 failures, 403 req/s** |
+| Ledger after the load test | 16,118 transfers = 16,118 client successes; **1,983 of 1,983 retries replayed** |
+| Postgres SIGKILLed mid-stream | **300/300 transfers recorded exactly once** |
+| Test suite on real Postgres | 44 passed at the measured run (57 now) |
+
+Full table, method and caveats: [Measured results](#measured-results).
+
 ## Architecture
 
 ```mermaid
